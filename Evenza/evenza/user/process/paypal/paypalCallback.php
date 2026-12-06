@@ -60,7 +60,7 @@ if (!empty($token) && !empty($payerId)) {
         
         $response = curl_exec($ch);
         $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        curl_close($ch);
+        unset($ch);
         
         $captureResult = json_decode($response, true);
         
@@ -147,7 +147,7 @@ function getPayPalAccessToken() {
     
     $response = curl_exec($ch);
     $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-    curl_close($ch);
+    unset($ch);
     
     if ($httpCode === 200) {
         $data = json_decode($response, true);

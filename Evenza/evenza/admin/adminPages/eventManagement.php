@@ -1290,7 +1290,7 @@ if (!empty($searchQuery)) {
             isEditEventMode = true;
             currentEventId = eventId;
             
-            fetch('/evenza/admin/process/fetch/getEvent.php?eventId=' + eventId)
+            fetch('../process/fetch/getEvent.php?eventId=' + eventId)
                 .then(response => {
                     if (!response.ok) {
                         throw new Error('Network response was not ok: ' + response.status);
@@ -1379,7 +1379,7 @@ if (!empty($searchQuery)) {
                     modal.hide();
                 }
                 
-                fetch('/evenza/admin/process/delete/deleteEvent.php', {
+                fetch('../process/delete/deleteEvent.php', {
                     method: 'POST',
                     body: formData
                 })
@@ -1452,7 +1452,7 @@ if (!empty($searchQuery)) {
             formData.append('goldPrice', goldPrice);
             formData.append('goldInclusions', goldInclusions);
             
-            fetch('/evenza/admin/process/update/updateEvent.php', {
+            fetch('../process/update/updateEvent.php', {
                 method: 'POST',
                 body: formData
             })
@@ -1533,7 +1533,7 @@ if (!empty($searchQuery)) {
             formData.append('silverInclusions', silverInclusions);
             formData.append('goldInclusions', goldInclusions);
             
-            fetch('/evenza/admin/process/update/updateEvent.php', {
+            fetch('../process/update/updateEvent.php', {
                 method: 'POST',
                 body: formData
             })
@@ -1623,7 +1623,7 @@ if (!empty($searchQuery)) {
             modal.show();
             
             // Fetch package data
-            fetch('/evenza/admin/process/fetch/getEvent.php?eventId=' + eventId)
+            fetch('../process/fetch/getEvent.php?eventId=' + eventId)
                 .then(response => {
                     if (!response.ok) {
                         throw new Error('Network response was not ok');

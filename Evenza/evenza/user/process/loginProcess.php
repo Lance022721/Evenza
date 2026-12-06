@@ -33,9 +33,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $_SESSION['user_role'] = $user['role'];
 
                 if ($user['role'] === 'admin' || $user['role'] === 'Admin') {
-                    header('Location: ../admin/adminPages/admin.php');
+                    header('Location: ../../admin/adminPages/admin.php');
                 } else {
-                    header('Location: ../index.php');
+                    header('Location: ../../index.php');
                 }
                 exit;
             } else {
@@ -52,7 +52,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         exit;
     }
 } else {
-    header('Location: login.php');
+    header('Location: ../pages/login.php');
     exit;
 }
 ?>

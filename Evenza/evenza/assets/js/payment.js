@@ -59,12 +59,15 @@ document.addEventListener('DOMContentLoaded', function() {
                 }
                 
                 if (!response.ok) {
-                    return response.json().then(function(err) {
-                        throw new Error(err.error || 'Failed to create order');
-                    }).catch(function(parseError) {
-                        console.error('JSON parse error:', parseError);
-                        throw new Error('Failed to process order creation. Please try again.');
-                    });
+                    return response.json().then(
+                        function(err) {
+                            throw new Error(err.error || 'Failed to create order');
+                        },
+                        function(parseError) {
+                            console.error('JSON parse error:', parseError);
+                            throw new Error('Failed to process order creation. Please try again.');
+                        }
+                    );
                 }
                 return response.json().catch(function(parseError) {
                     console.error('JSON parse error:', parseError);
@@ -107,12 +110,15 @@ document.addEventListener('DOMContentLoaded', function() {
                 }
                 
                 if (!response.ok) {
-                    return response.json().then(function(err) {
-                        throw new Error(err.error || 'Failed to capture payment');
-                    }).catch(function(parseError) {
-                        console.error('JSON parse error:', parseError);
-                        throw new Error('Failed to process payment response. Please try again.');
-                    });
+                    return response.json().then(
+                        function(err) {
+                            throw new Error(err.error || 'Failed to capture payment');
+                        },
+                        function(parseError) {
+                            console.error('JSON parse error:', parseError);
+                            throw new Error('Failed to process payment response. Please try again.');
+                        }
+                    );
                 }
                 return response.json().catch(function(parseError) {
                     console.error('JSON parse error:', parseError);
@@ -132,12 +138,6 @@ document.addEventListener('DOMContentLoaded', function() {
                     showPaymentStatus('Payment successful! Redirecting...', 'success');
                     
                     setTimeout(function() {
-                        // ALWAYS construct the redirect URL from scratch with the correct full path
-                        // Never trust the server's redirectUrl - construct it manually
-                        const protocol = window.location.protocol; // http: or https:
-                        const host = window.location.host; // localhost
-                        const basePath = '/TravelMates-Evenza-Collaboration/evenza';
-                        
                         // Get success token and transaction ID from response
                         const successToken = captureData.successToken || '';
                         const txId = captureData.transactionId || '';
@@ -159,34 +159,9 @@ document.addEventListener('DOMContentLoaded', function() {
                             params.push('tx=' + encodeURIComponent(txId));
                         }
                         
-                        // Construct the COMPLETE absolute URL
-                        let redirectUrl = protocol + '//' + host + basePath + '/user/pages/confirmation.php';
-                        if (params.length > 0) {
+                        let redirectUrl = captureData.redirectUrl || new URL('confirmation.php', window.location.href).href;
+                        if (!captureData.redirectUrl && params.length > 0) {
                             redirectUrl += '?' + params.join('&');
-                        }
-                        
-                        console.log('=== PAYPAL REDIRECT DEBUG ===');
-                        console.log('Protocol:', protocol);
-                        console.log('Host:', host);
-                        console.log('Base Path:', basePath);
-                        console.log('Success Token (raw):', successToken);
-                        console.log('Success Token (length):', successToken.length);
-                        console.log('Transaction ID:', txId);
-                        console.log('Query Params:', params.join('&'));
-                        console.log('FINAL REDIRECT URL:', redirectUrl);
-                        console.log('Current page URL:', window.location.href);
-                        console.log('Server redirectUrl (ignored):', captureData.redirectUrl);
-                        console.log('============================');
-                        
-                        // Final safety check - if URL is still wrong, force fix it
-                        if (redirectUrl.indexOf('/TravelMates-Evenza-Collaboration/evenza') === -1) {
-                            console.error('CRITICAL ERROR: URL construction failed!');
-                            // Emergency fallback - construct manually
-                            redirectUrl = protocol + '//' + host + '/TravelMates-Evenza-Collaboration/evenza/user/pages/confirmation.php';
-                            if (params.length > 0) {
-                                redirectUrl += '?' + params.join('&');
-                            }
-                            console.error('Emergency fixed URL:', redirectUrl);
                         }
                         
                         // Use replace to prevent back button issues

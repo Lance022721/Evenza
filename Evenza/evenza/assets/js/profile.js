@@ -44,7 +44,7 @@
                     throw new Error('No reservation selected');
                 }
 
-                return fetch('/evenza/user/process/paypal/paypal-create-order.php', {
+                return fetch('../process/paypal/paypal-create-order.php', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
@@ -63,18 +63,21 @@
                         });
                     }
                     if (!response.ok) {
-                        return response.json().then(err => {
-                            throw new Error(err.error || 'Failed to create order');
-                        }).catch(() => {
-                            throw new Error('Failed to process order creation. Please try again.');
-                        });
+                        return response.json().then(
+                            err => {
+                                throw new Error(err.error || 'Failed to create order');
+                            },
+                            () => {
+                                throw new Error('Failed to process order creation. Please try again.');
+                            }
+                        );
                     }
                     return response.json();
                 })
                 .then(orderData => orderData.id);
             },
             onApprove: function(data) {
-                return fetch('/evenza/user/process/paypal/paypal-capture-order.php', {
+                return fetch('../process/paypal/paypal-capture-order.php', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
@@ -91,11 +94,14 @@
                         });
                     }
                     if (!response.ok) {
-                        return response.json().then(err => {
-                            throw new Error(err.error || 'Failed to capture payment');
-                        }).catch(() => {
-                            throw new Error('Failed to process payment response. Please try again.');
-                        });
+                        return response.json().then(
+                            err => {
+                                throw new Error(err.error || 'Failed to capture payment');
+                            },
+                            () => {
+                                throw new Error('Failed to process payment response. Please try again.');
+                            }
+                        );
                     }
                     return response.json();
                 })
@@ -104,22 +110,21 @@
                         const modal = bootstrap.Modal.getInstance(document.getElementById('reservationDetailsModal'));
                         if (modal) modal.hide();
                         
-                        // Always construct the redirect URL with the correct full path
-                        const baseUrl = window.location.origin + '/TravelMates-Evenza-Collaboration/evenza';
                         const successToken = captureData.successToken || '';
                         const txId = captureData.transactionId || '';
                         
-                        // Construct the full URL manually to ensure correct path
-                        let redirectUrl = baseUrl + '/user/pages/confirmation.php';
-                        const params = [];
-                        if (successToken) {
-                            params.push('success=' + encodeURIComponent(successToken));
-                        }
-                        if (txId) {
-                            params.push('tx=' + encodeURIComponent(txId));
-                        }
-                        if (params.length > 0) {
-                            redirectUrl += '?' + params.join('&');
+                        let redirectUrl = captureData.redirectUrl || new URL('confirmation.php', window.location.href).href;
+                        if (!captureData.redirectUrl) {
+                            const params = [];
+                            if (successToken) {
+                                params.push('success=' + encodeURIComponent(successToken));
+                            }
+                            if (txId) {
+                                params.push('tx=' + encodeURIComponent(txId));
+                            }
+                            if (params.length > 0) {
+                                redirectUrl += '?' + params.join('&');
+                            }
                         }
                         
                         console.log('Redirecting to:', redirectUrl);
@@ -301,7 +306,7 @@
             confirmBtn.textContent = 'Cancelling...';
         }
 
-        fetch('/evenza/user/process/cancellation/cancelReservation.php', {
+        fetch('../process/cancellation/cancelReservation.php', {
             method: 'POST',
             headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
             body: 'reservationId=' + encodeURIComponent(reservationId)

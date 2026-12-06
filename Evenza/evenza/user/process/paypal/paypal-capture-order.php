@@ -9,6 +9,10 @@ set_error_handler(function($errno, $errstr, $errfile, $errline) {
     if (!(error_reporting() & $errno)) {
         return false;
     }
+    error_log(sprintf('PayPal Capture PHP [%d]: %s in %s on line %d', $errno, $errstr, $errfile, $errline));
+    if (in_array($errno, [E_DEPRECATED, E_USER_DEPRECATED, E_NOTICE, E_USER_NOTICE, E_WARNING, E_USER_WARNING], true)) {
+        return true;
+    }
     ob_end_clean();
     http_response_code(500);
     echo json_encode(['error' => 'A server error occurred']);
@@ -82,7 +86,7 @@ curl_setopt($ch, CURLOPT_HTTPHEADER, [
 
 $response = curl_exec($ch);
 $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-curl_close($ch);
+unset($ch);
 
 if ($response === false) {
     ob_end_clean();
@@ -171,7 +175,7 @@ try {
             
             try {
                 sendReservationConfirmationEmail($conn, $reservationId);
-            } catch (Exception $emailException) {
+            } catch (\Throwable $emailException) {
                 error_log("Email sending failed: " . $emailException->getMessage());
             }
         }
@@ -263,7 +267,7 @@ function getPayPalAccessToken() {
     
     $response = curl_exec($ch);
     $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-    curl_close($ch);
+    unset($ch);
     
     if ($httpCode === 200) {
         $data = json_decode($response, true);

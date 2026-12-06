@@ -128,7 +128,7 @@ foreach ($endpoints as $endpoint) {
         $response = curl_exec($ch);
         $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
         $error = curl_error($ch);
-        curl_close($ch);
+        unset($ch);
         
         error_log("SMS Attempt " . $attemptCount . ": URL=" . $smsGatewayUrl . ", Method=" . $formatData['method'] . ", Format=" . $formatData['format'] . ", Phone=" . $phoneNumber . ", HTTP Code=" . $httpCode . ", Response=" . substr($response, 0, 200));
         

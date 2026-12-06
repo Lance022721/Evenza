@@ -494,7 +494,7 @@ $totalPages = ceil($totalCount / $perPage);
         });
 
         function markAsRead(smsId) {
-            fetch('/TravelMates-Evenza-Collaboration/evenza/admin/process/sms/markSMSRead.php', {
+            fetch('../process/sms/markSMSRead.php', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/x-www-form-urlencoded',

@@ -538,7 +538,7 @@ function sendReservationStatusSMS($conn, $reservationId, $status, $cancellationT
         return false;
     }
     
-    $smsApiUrl = 'http://localhost/evenza/config/sendSMS.php';
+    $smsApiUrl = getEvenzaBaseUrl() . '/config/sendSMS.php';
     
     $ch = curl_init($smsApiUrl);
     curl_setopt($ch, CURLOPT_POST, 1);
@@ -553,7 +553,7 @@ function sendReservationStatusSMS($conn, $reservationId, $status, $cancellationT
     $response = curl_exec($ch);
     $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
     $error = curl_error($ch);
-    curl_close($ch);
+    unset($ch);
     
     if ($error) {
         error_log("SMS Error: cURL error - " . $error);
@@ -575,14 +575,43 @@ function sendReservationStatusSMS($conn, $reservationId, $status, $cancellationT
 }
 
 /**
+ * Get the base URL path for the evenza application dynamically
+ * @return string The base path (e.g., /evenza or /TravelMates-Evenza-Collaboration/evenza)
+ */
+function getEvenzaBasePath() {
+    $projectRoot = str_replace('\\', '/', realpath(dirname(__DIR__)));
+
+    if (!empty($_SERVER['SCRIPT_FILENAME']) && !empty($_SERVER['SCRIPT_NAME'])) {
+        $scriptFile = str_replace('\\', '/', realpath($_SERVER['SCRIPT_FILENAME']) ?: $_SERVER['SCRIPT_FILENAME']);
+        $scriptName = str_replace('\\', '/', $_SERVER['SCRIPT_NAME']);
+
+        if ($projectRoot && stripos($scriptFile, $projectRoot) === 0) {
+            $relativeScript = substr($scriptFile, strlen($projectRoot));
+            $relLen = strlen($relativeScript);
+            if ($relLen > 0 && strlen($scriptName) >= $relLen && strcasecmp(substr($scriptName, -$relLen), $relativeScript) === 0) {
+                return rtrim(substr($scriptName, 0, -$relLen), '/');
+            }
+        }
+    }
+
+    if (!empty($_SERVER['DOCUMENT_ROOT']) && $projectRoot) {
+        $docRoot = rtrim(str_replace('\\', '/', realpath($_SERVER['DOCUMENT_ROOT']) ?: $_SERVER['DOCUMENT_ROOT']), '/');
+        if ($docRoot !== '' && stripos($projectRoot, $docRoot) === 0) {
+            return rtrim(substr($projectRoot, strlen($docRoot)), '/');
+        }
+    }
+
+    return '';
+}
+
+/**
  * Get the base URL for the evenza application
- * @return string The base URL (e.g., http://localhost/TravelMates-Evenza-Collaboration/evenza)
+ * @return string The base URL (e.g., http://localhost/evenza)
  */
 function getEvenzaBaseUrl() {
     $protocol = isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on' ? 'https' : 'http';
-    $host = $_SERVER['HTTP_HOST'];
-    $basePath = '/TravelMates-Evenza-Collaboration/evenza';
-    return $protocol . '://' . $host . $basePath;
+    $host = $_SERVER['HTTP_HOST'] ?? 'localhost';
+    return $protocol . '://' . $host . getEvenzaBasePath();
 }
 ?>
 

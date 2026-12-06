@@ -30,13 +30,13 @@ if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
 }
 
 require_once __DIR__ . '/../core/connect.php';
+require_once __DIR__ . '/../includes/helpers.php';
 
 /**
  * Get the full URL for an event image
  */
 function getEventImageUrl($imagePath) {
-    $scheme = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on') ? 'https' : 'http';
-    $baseUrl = $scheme . '://' . $_SERVER['HTTP_HOST'] . '/TravelMates-Evenza-Collaboration/evenza';
+    $baseUrl = getEvenzaBaseUrl();
     
     if (empty($imagePath)) {
         return $baseUrl . '/assets/images/event_images/placeholder.jpg';
@@ -174,8 +174,7 @@ try {
     $offset = isset($_GET['offset']) ? max(0, (int)$_GET['offset']) : 0;
     
     // Get base URL for links
-    $scheme = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on') ? 'https' : 'http';
-    $baseUrl = $scheme . '://' . $_SERVER['HTTP_HOST'] . '/TravelMates-Evenza-Collaboration/evenza';
+    $baseUrl = getEvenzaBaseUrl();
     
     // Fetch single event by ID
     if ($eventId !== null) {
