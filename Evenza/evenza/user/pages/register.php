@@ -162,7 +162,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                             <div class="form-group mb-4">
                                 <label for="phoneNumber" class="form-label">Phone Number <span class="text-danger">*</span></label>
-                                <input id="phoneNumber" name="phoneNumber" type="tel" class="form-control luxury-input" required placeholder="09XX XXX XXXX" pattern="^(09|\+639)[0-9]{9}$" maxlength="13">
+                                <input id="phoneNumber" name="phoneNumber" type="tel" class="form-control luxury-input" required placeholder="09XX XXX XXXX" pattern="^(09[0-9]{2}\s?[0-9]{3}\s?[0-9]{4}|\+63\s?9[0-9]{2}\s?[0-9]{3}\s?[0-9]{4})$" title="Format: 09XX XXX XXXX or +63 9XX XXX XXXX" maxlength="16">
                                 <small class="form-text text-muted">Format: 09XX XXX XXXX or +63 9XX XXX XXXX</small>
                             </div>
 
